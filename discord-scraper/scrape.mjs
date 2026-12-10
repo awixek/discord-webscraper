@@ -13,7 +13,6 @@ fs.mkdirSync(stateDir, { recursive: true });
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 const maxPages = config.maxPagesPerTarget || 1;
 const delayMs = config.delayMs || 3000;
-const minAboutLength = config.minAboutLength || 10;
 const blockedKeywords = (config.blockedKeywords || []).map((k) => k.toLowerCase());
 const categoryMap = config.categoryMap || {};
 
@@ -122,10 +121,34 @@ try {
         await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
         await sleep(delayMs);
 
+        const pageDebug = await page.evaluate(() => {
+          const title = document.title || "";
+          const bodyLen = (document.body?.innerText || "").trim().length;
+          return { title, bodyLen };
+        });
+        console.log(`Page loaded -> title: "${pageDebug.title}", textLen: ${pageDebug.bodyLen}`);
+
         const rawItems = await page.evaluate((cat) => {
-          const cards = Array.from(
-            document.querySelectorAll(".server-card, [class*='server-card'], .card")
+          // Try explicit card containers first; fallback to containers holding a JOIN link or server link
+          let cards = Array.from(
+            document.querySelectorAll(
+              ".server-card, [class*='server-card'], [class*='server-box'], article, .card"
+            )
           );
+
+          if (cards.length === 0) {
+            const joinEls = Array.from(document.querySelectorAll("a, button")).filter((el) =>
+              /^\s*join\b/i.test((el.innerText || "").trim())
+            );
+            const containers = new Set();
+            for (const j of joinEls) {
+              const box = j.closest("div, section, li, article");
+              if (box && (box.innerText || "").trim().length > 20) {
+                containers.add(box);
+              }
+            }
+            cards = Array.from(containers);
+          }
 
           return cards.map((card) => {
             const fullText = (card.innerText || "").trim();
@@ -134,33 +157,44 @@ try {
               .map((l) => l.replace(/\s+/g, " ").trim())
               .filter(Boolean);
 
-            const linkEl =
-              card.querySelector("a[href*='/server/']") ||
-              card.querySelector("a[href]");
-            const href = linkEl ? linkEl.getAttribute("href") : "";
-            const fullLink = href
-              ? href.startsWith("http")
-                ? href
-                : `https://disboard.org${href}`
-              : null;
+            const joinEl =
+              card.querySelector("a[href*='/server/'], a[href*='discord.gg'], a[href*='discord.com/invite'], a") ||
+              null;
+            const href = joinEl ? joinEl.getAttribute("href") : "";
+            const fullLink =
+              href && href !== "#"
+                ? href.startsWith("http")
+                  ? href
+                  : `https://disboard.org${href}`
+                : null;
 
-            const nameEl =
-              card.querySelector(".server-name, h2, h3, a[href*='/server/']");
+            const nameEl = card.querySelector(
+              ".server-name, [class*='server-name'], h2, h3, h4, strong"
+            );
             const name = nameEl
               ? nameEl.innerText.replace(/\s+/g, " ").trim()
-              : lines[0] || "";
+              : lines.find((l) => !/^\d+[KMB]?$/i.test(l) && !/ago$/i.test(l) && !/^join\b/i.test(l)) || "";
 
             const descEl = card.querySelector(
-              ".server-description, .description, p"
+              ".server-description, [class*='server-description'], [class*='description'], p"
             );
             const about = descEl
               ? descEl.innerText.replace(/\s+/g, " ").trim()
-              : lines.slice(1, 3).join(" ");
+              : lines
+                  .filter(
+                    (l) =>
+                      l !== name &&
+                      !/^\d+[KMB]?$/i.test(l) &&
+                      !/ago$/i.test(l) &&
+                      !/^join\b/i.test(l) &&
+                      l !== l.toUpperCase()
+                  )
+                  .join(" ");
 
-            const tagEls = Array.from(
-              card.querySelectorAll("[class*='tag'], .badge, .chip")
+            const pillEls = Array.from(
+              card.querySelectorAll("[class*='tag'], [class*='badge'], [class*='pill'], span, a")
             );
-            const extractedTags = tagEls
+            const extractedTags = pillEls
               .map((el) =>
                 el.innerText
                   .replace(/^#/, "")
@@ -168,9 +202,18 @@ try {
                   .trim()
                   .toLowerCase()
               )
-              .filter((t) => t && t.length <= 30 && !/^\d+[kmb]?$/i.test(t));
+              .filter(
+                (t) =>
+                  t &&
+                  t.length >= 2 &&
+                  t.length <= 25 &&
+                  !/^\d+[kmb]?$/i.test(t) &&
+                  !t.includes("ago") &&
+                  !t.startsWith("join")
+              );
 
-            const memberMatch = fullText.match(/\b([\d,.]+[KMB]?)\b/i);
+            const countLine = lines.find((l) => /^\d[\d,.]*[KMB]?\b/i.test(l));
+            const memberMatch = (countLine || fullText).match(/\b(\d[\d,.]*[KMB]?)\b/i);
             const members = memberMatch ? memberMatch[1] : null;
 
             return {
@@ -184,6 +227,8 @@ try {
           });
         }, category);
 
+        console.log(`Found ${rawItems.length} raw card candidates on page ${p}`);
+
         let pageAdded = 0;
 
         for (const item of rawItems) {
@@ -191,20 +236,19 @@ try {
           const about = cleanText(item.about);
           const link = item.link ? cleanText(item.link) : null;
 
-          if (!name || !link) continue;
-          if (about.length < minAboutLength) continue;
+          if (!name && !link) continue;
 
           const combinedCheck = `${name} ${about} ${category} ${(item.extractedTags || []).join(" ")}`;
           if (isBlocked(combinedCheck)) continue;
 
-          const dedupKey = link.toLowerCase();
+          const dedupKey = (link || `${category}:${name}`).toLowerCase();
           if (seenSet.has(dedupKey)) continue;
 
           seenSet.add(dedupKey);
-          seenList.push(link);
+          seenList.push(dedupKey);
           seenDirty = true;
 
-          const slug = makeSlug(name);
+          const slug = makeSlug(name || link);
           const tags = Array.from(
             new Set([
               category,
@@ -214,11 +258,11 @@ try {
                 .split(/[^a-z0-9]+/)
                 .filter((w) => w.length >= 3)
             ])
-          ).slice(0, 12);
+          ).slice(0, 15);
 
           const record = {
             id: `${category}-${slug || masterData.length + 1}`,
-            name,
+            name: name || null,
             slug,
             category,
             tags,
@@ -240,7 +284,6 @@ try {
         }
 
         console.log(`Added ${pageAdded} new servers from page ${p}`);
-        if (pageAdded === 0 && p > 1) break;
       } catch (err) {
         console.error(`Error on ${pageUrl}:`, err.message);
       }
@@ -270,3 +313,4 @@ if (seenDirty) {
 }
 
 console.log(`Run complete. Total new servers added: ${totalAdded}`);
+    
