@@ -64,6 +64,35 @@ function isBlocked(textBlob) {
   return blockedKeywords.some((kw) => kw && lower.includes(kw));
 }
 
+function isJunkName(name) {
+  const s = cleanText(name);
+  if (!s || s.length < 2) return true;
+  // Reject pure numbers or member counts like "20,025" or "440"
+  if (/^[\d,\s.]+[KMB]?$/i.test(s)) return true;
+  if (/^(company|about|home|search|login|register|discord servers)$/i.test(s)) return true;
+  return false;
+}
+
+function normalizeUrl(rawHref) {
+  if (!rawHref) return null;
+  const h = String(rawHref).trim();
+  if (!h || h === "#" || h.startsWith("javascript:") || h.startsWith("mailto:")) return null;
+  let full = h.startsWith("http")
+    ? h
+    : `https://discordservers.com${h.startsWith("/") ? "" : "/"}${h}`;
+  // Reject root/about/tag/login pages as server links
+  try {
+    const u = new URL(full);
+    const p = u.pathname.replace(/\/+$/, "");
+    if (!p || p === "/about" || p === "/login" || p === "/register" || p.startsWith("/tag/")) {
+      return null;
+    }
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 function getCategoryFileName(category) {
   const normalized = cleanText(category).toLowerCase();
   return categoryMap[normalized] || "other.json";
@@ -128,21 +157,15 @@ try {
         console.log(`Page loaded -> title: "${pageInfo.title}", textLen: ${pageInfo.textLen}`);
 
         const rawItems = await page.evaluate((cat) => {
-          // Match server cards that contain "members" or links to server pages
+          // Server cards on discordservers.com show "<N> members"
           const candidates = Array.from(
             document.querySelectorAll("div, article, li, section, a")
           ).filter((el) => {
             const txt = (el.innerText || "").trim();
             if (txt.length < 15 || txt.length > 2500) return false;
-            const hasMembers = /\b\d[\d,.]*[KMB]?\s+members?\b/i.test(txt);
-            const hasServerLink = Boolean(
-              el.matches?.("a[href*='/server'], a[href*='/servers/'], a[href*='discord.gg']") ||
-                el.querySelector?.("a[href*='/server'], a[href*='/servers/'], a[href*='discord.gg']")
-            );
-            return hasMembers || hasServerLink;
+            return /\b\d[\d,.]*[KMB]?\s+members?\b/i.test(txt);
           });
 
-          // Deduplicate nested containers by keeping the most specific/inner matching box
           const leafCards = candidates.filter((el) => {
             return !candidates.some((other) => other !== el && el.contains(other));
           });
@@ -154,16 +177,33 @@ try {
               .map((l) => l.replace(/\s+/g, " ").trim())
               .filter(Boolean);
 
-            const linkEl = card.matches?.("a[href]")
-              ? card
-              : card.querySelector("a[href*='/server'], a[href*='/servers/'], a[href*='discord.gg'], a[href]");
-            const href = linkEl ? linkEl.getAttribute("href") : "";
-            const link =
-              href && href !== "#"
-                ? href.startsWith("http")
-                  ? href
-                  : `https://discordservers.com${href.startsWith("/") ? "" : "/"}${href}`
-                : null;
+            // Find best link inside card, parent <a>, or data-* attributes
+            const parentLink = card.closest?.("a[href]");
+            const innerLinks = Array.from(card.querySelectorAll("a[href]"));
+            const preferredInner =
+              innerLinks.find((a) =>
+                /\/(server|servers|join|invite)\b/i.test(a.getAttribute("href") || "")
+              ) || innerLinks[0];
+
+            const attrHref =
+              card.getAttribute("data-href") ||
+              card.getAttribute("data-url") ||
+              card.querySelector("[data-href], [data-url]")?.getAttribute("data-href") ||
+              card.querySelector("[data-url]")?.getAttribute("data-url") ||
+              "";
+
+            const onclickStr =
+              card.getAttribute("onclick") ||
+              card.querySelector("[onclick]")?.getAttribute("onclick") ||
+              "";
+            const onclickMatch = onclickStr.match(/['"](https?:\/\/[^'"]+|\/[^'"]+)['"]/);
+
+            const href =
+              (preferredInner && preferredInner.getAttribute("href")) ||
+              (parentLink && parentLink.getAttribute("href")) ||
+              attrHref ||
+              (onclickMatch ? onclickMatch[1] : "") ||
+              "";
 
             const memberMatch = fullText.match(/\b(\d[\d,.]*[KMB]?)\s+members?\b/i);
             const members = memberMatch ? memberMatch[1] : null;
@@ -178,6 +218,7 @@ try {
                     !/limited info/i.test(l) &&
                     !/\bmembers?\b/i.test(l) &&
                     !/^no description yet\.?$/i.test(l) &&
+                    !/^[\d,\s.]+[KMB]?$/i.test(l) &&
                     l.length >= 2 &&
                     l.length <= 120
                 ) || "";
@@ -199,7 +240,7 @@ try {
                   t &&
                   t.length >= 2 &&
                   t.length <= 25 &&
-                  !/^\d+/.test(t) &&
+                  !/^[\d,.\s]+[kmb]?$/i.test(t) &&
                   !t.includes("member") &&
                   !t.includes("limited info") &&
                   !t.includes("no description")
@@ -212,7 +253,7 @@ try {
               if (l === name) return false;
               if (/limited info/i.test(l)) return false;
               if (/^\d[\d,.]*[KMB]?\s+members?$/i.test(l)) return false;
-              if (/^\d+$/.test(l)) return false;
+              if (/^[\d,.\s]+[KMB]?$/i.test(l)) return false;
               if (tagSet.has(low) && l.length <= 25) return false;
               return true;
             });
@@ -224,7 +265,7 @@ try {
               name,
               about,
               members,
-              link,
+              rawHref: href,
               extractedTags: Array.from(tagSet)
             };
           });
@@ -237,9 +278,9 @@ try {
         for (const item of rawItems) {
           const name = cleanText(item.name);
           const about = cleanText(item.about);
-          const link = item.link ? cleanText(item.link) : null;
+          const link = normalizeUrl(item.rawHref);
 
-          if (!name && !link) continue;
+          if (isJunkName(name)) continue;
 
           const combinedCheck = `${name} ${about} ${category} ${(item.extractedTags || []).join(" ")}`;
           if (isBlocked(combinedCheck)) continue;
@@ -259,13 +300,13 @@ try {
               ...name
                 .toLowerCase()
                 .split(/[^a-z0-9]+/)
-                .filter((w) => w.length >= 3)
+                .filter((w) => w.length >= 3 && !/^\d+$/.test(w))
             ])
           ).slice(0, 15);
 
           const record = {
             id: `${category}-${slug || masterData.length + 1}`,
-            name: name || null,
+            name,
             slug,
             category,
             tags,
@@ -316,4 +357,4 @@ if (seenDirty) {
 }
 
 console.log(`Run complete. Total new servers added: ${totalAdded}`);
-      
+    
