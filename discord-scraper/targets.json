@@ -1,17 +1,12 @@
 {
   "maxPagesPerTarget": 1,
   "delayMs": 3000,
-  "minAboutLength": 10,
+  "minAboutLength": 0,
   "blockedKeywords": [
     "nsfw",
-    "18+",
     "porn",
     "hentai",
-    "gore",
-    "semi-toxic",
-    "semi-tox",
-    "free nitro",
-    "dm me for"
+    "gore"
   ],
   "categoryMap": {
     "india": "india.json",
@@ -70,6 +65,7 @@
     "crypto": "rewards-utility.json"
   },
   "targets": [
+    { "category": "chat", "url": "https://disboard.org/servers/tag/chat" },
     { "category": "india", "url": "https://disboard.org/servers/tag/india" },
     { "category": "gaming", "url": "https://disboard.org/servers/tag/gaming" },
     { "category": "anime", "url": "https://disboard.org/servers/tag/anime" },
