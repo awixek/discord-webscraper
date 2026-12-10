@@ -1,0 +1,57 @@
+name: Scrape Discord Servers
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Max pages per target (default: 1)"
+        required: false
+        default: "1"
+  schedule:
+    - cron: "0 */12 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright & Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+
+      - name: Run Discord scraper
+        env:
+          MAX_PAGES_OVERRIDE: ${{ github.event.inputs.max_pages }}
+        run: |
+          if [ -n "$MAX_PAGES_OVERRIDE" ]; then
+            node -e '
+              const fs = require("fs");
+              const p = "discord-scraper/targets.json";
+              const cfg = JSON.parse(fs.readFileSync(p, "utf8"));
+              cfg.maxPagesPerTarget = Number(process.env.MAX_PAGES_OVERRIDE) || 1;
+              fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n");
+            '
+          fi
+          node discord-scraper/scrape.mjs
+
+      - name: Commit only updated data & state files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discord-scraper/output/ discord-scraper/state/
+          git diff --staged --quiet || (
+            git commit -m "chore: update discord servers JSON"
+            git push
+          )
+          
