@@ -410,5 +410,36 @@
     "membersCount": 273,
     "link": "https://discordservers.com/server/706241564350873684",
     "scrapedAt": "2026-12-10T10:25:18.627Z"
+  },
+  {
+    "id": "chat-discord-restoration",
+    "name": "Discord Restoration",
+    "slug": "discord-restoration",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "discord",
+      "restoration"
+    ],
+    "about": "",
+    "members": "50",
+    "membersCount": 50,
+    "link": "https://discordservers.com/server/708485147892121641",
+    "scrapedAt": "2026-12-11T04:59:22.638Z"
+  },
+  {
+    "id": "chat-friends-p",
+    "name": "Friends :P",
+    "slug": "friends-p",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "friends"
+    ],
+    "about": "",
+    "members": "13",
+    "membersCount": 13,
+    "link": "https://discordservers.com/server/710003441379835978",
+    "scrapedAt": "2026-12-11T04:59:22.638Z"
   }
 ]
