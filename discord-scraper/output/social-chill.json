@@ -441,5 +441,22 @@
     "membersCount": 13,
     "link": "https://discordservers.com/server/710003441379835978",
     "scrapedAt": "2026-12-11T04:59:22.638Z"
+  },
+  {
+    "id": "chat-the-duck-cult",
+    "name": "The Duck Cult",
+    "slug": "the-duck-cult",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "the",
+      "duck",
+      "cult"
+    ],
+    "about": "",
+    "members": "37",
+    "membersCount": 37,
+    "link": "https://discordservers.com/server/717730082176892940",
+    "scrapedAt": "2026-12-12T04:48:12.867Z"
   }
 ]
