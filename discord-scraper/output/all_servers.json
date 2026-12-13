@@ -458,5 +458,22 @@
     "membersCount": 37,
     "link": "https://discordservers.com/server/717730082176892940",
     "scrapedAt": "2026-12-12T04:48:12.867Z"
+  },
+  {
+    "id": "chat-wfyb-boat-raids",
+    "name": "WFYB Boat Raids",
+    "slug": "wfyb-boat-raids",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "wfyb",
+      "boat",
+      "raids"
+    ],
+    "about": "",
+    "members": "2",
+    "membersCount": 2,
+    "link": "https://discordservers.com/server/718523003469824064",
+    "scrapedAt": "2026-12-13T03:33:49.295Z"
   }
 ]
