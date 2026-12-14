@@ -475,5 +475,39 @@
     "membersCount": 2,
     "link": "https://discordservers.com/server/718523003469824064",
     "scrapedAt": "2026-12-13T03:33:49.295Z"
+  },
+  {
+    "id": "chat-tiptoe-s-server",
+    "name": "TipToe's server",
+    "slug": "tiptoe-s-server",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "tiptoe",
+      "server"
+    ],
+    "about": "",
+    "members": "10",
+    "membersCount": 10,
+    "link": "https://discordservers.com/server/722534112619003935",
+    "scrapedAt": "2026-12-14T02:56:42.014Z"
+  },
+  {
+    "id": "chat-random-bots-enjoy-lmao",
+    "name": "Random Bots, Enjoy LMAO",
+    "slug": "random-bots-enjoy-lmao",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "random",
+      "bots",
+      "enjoy",
+      "lmao"
+    ],
+    "about": "",
+    "members": "34",
+    "membersCount": 34,
+    "link": "https://discordservers.com/server/731958854098747474",
+    "scrapedAt": "2026-12-14T02:56:42.014Z"
   }
 ]
