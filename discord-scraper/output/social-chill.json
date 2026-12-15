@@ -509,5 +509,57 @@
     "membersCount": 34,
     "link": "https://discordservers.com/server/731958854098747474",
     "scrapedAt": "2026-12-14T02:56:42.014Z"
+  },
+  {
+    "id": "chat-lightning-server",
+    "name": "Lightning Server",
+    "slug": "lightning-server",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "lightning",
+      "server"
+    ],
+    "about": "",
+    "members": "5",
+    "membersCount": 5,
+    "link": "https://discordservers.com/server/729506585075777617",
+    "scrapedAt": "2026-12-15T09:09:12.165Z"
+  },
+  {
+    "id": "chat-ashton-fortnite-trading-server",
+    "name": "Ashton fortnite trading server",
+    "slug": "ashton-fortnite-trading-server",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "ashton",
+      "fortnite",
+      "trading",
+      "server"
+    ],
+    "about": "",
+    "members": "17",
+    "membersCount": 17,
+    "link": "https://discordservers.com/server/737544462288420895",
+    "scrapedAt": "2026-12-15T09:09:12.165Z"
+  },
+  {
+    "id": "chat-spirit-realms-smp-lifesteal",
+    "name": "Spirit Realms | SMP & Lifesteal",
+    "slug": "spirit-realms-smp-lifesteal",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "spirit",
+      "realms",
+      "smp",
+      "lifesteal"
+    ],
+    "about": "",
+    "members": "382",
+    "membersCount": 382,
+    "link": "https://discordservers.com/server/741760544993968148",
+    "scrapedAt": "2026-12-15T09:09:12.165Z"
   }
 ]
