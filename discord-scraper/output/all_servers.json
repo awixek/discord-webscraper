@@ -561,5 +561,21 @@
     "membersCount": 382,
     "link": "https://discordservers.com/server/741760544993968148",
     "scrapedAt": "2026-12-15T09:09:12.165Z"
+  },
+  {
+    "id": "chat-bad-gamez",
+    "name": "Bad@Gamez",
+    "slug": "bad-gamez",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "bad",
+      "gamez"
+    ],
+    "about": "",
+    "members": "80",
+    "membersCount": 80,
+    "link": "https://discordservers.com/server/745528018365186100",
+    "scrapedAt": "2026-12-19T03:05:57.247Z"
   }
 ]
