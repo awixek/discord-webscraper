@@ -674,5 +674,22 @@
     "membersCount": 984,
     "link": "https://discordservers.com/server/1377101884011319336",
     "scrapedAt": "2026-12-23T18:26:16.712Z"
+  },
+  {
+    "id": "chat-the-happy-place",
+    "name": "The Happy Place",
+    "slug": "the-happy-place",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "the",
+      "happy",
+      "place"
+    ],
+    "about": "",
+    "members": "12",
+    "membersCount": 12,
+    "link": "https://discordservers.com/server/700797132809961615",
+    "scrapedAt": "2026-12-24T04:07:16.669Z"
   }
 ]
