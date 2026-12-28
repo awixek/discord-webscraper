@@ -846,5 +846,25 @@
     "membersCount": 745,
     "link": null,
     "scrapedAt": "2026-12-27T17:38:31.784Z"
+  },
+  {
+    "id": "chat-paydirt",
+    "name": "Paydirt",
+    "slug": "paydirt",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "price errors",
+      "freebies",
+      "clearance",
+      "penny list",
+      "shopping",
+      "paydirt"
+    ],
+    "about": "OVERLORD Free deal alerts for price errors, penny lists, hidden clearance, open-box and freebies at Walmart, Home Depot, Target, Best Buy and more. Every deal is timestamped with a cancel-risk note. Pick your stores and only get pinged for those.",
+    "members": "767",
+    "membersCount": 767,
+    "link": null,
+    "scrapedAt": "2026-12-28T21:49:27.266Z"
   }
 ]
