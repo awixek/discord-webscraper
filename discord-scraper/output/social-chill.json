@@ -866,5 +866,22 @@
     "membersCount": 767,
     "link": null,
     "scrapedAt": "2026-12-28T21:49:27.266Z"
+  },
+  {
+    "id": "chat-the-femboys-lounge",
+    "name": "₊˚⊹♡ The Femboys Lounge ♡⊹˚₊",
+    "slug": "the-femboys-lounge",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "the",
+      "femboys",
+      "lounge"
+    ],
+    "about": "",
+    "members": "287",
+    "membersCount": 287,
+    "link": "https://discordservers.com/server/1458012568743448681",
+    "scrapedAt": "2026-12-31T04:20:39.656Z"
   }
 ]
