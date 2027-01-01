@@ -883,5 +883,21 @@
     "membersCount": 287,
     "link": "https://discordservers.com/server/1458012568743448681",
     "scrapedAt": "2026-12-31T04:20:39.656Z"
+  },
+  {
+    "id": "chat-gamers-exile",
+    "name": "Gamers Exile",
+    "slug": "gamers-exile",
+    "category": "chat",
+    "tags": [
+      "chat",
+      "gamers",
+      "exile"
+    ],
+    "about": "",
+    "members": "709",
+    "membersCount": 709,
+    "link": "https://discordservers.com/server/353651491300442112",
+    "scrapedAt": "2027-01-01T19:14:34.331Z"
   }
 ]
